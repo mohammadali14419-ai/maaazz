@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Campus Canteen Ordering</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --bg: linear-gradient(135deg, #fde2e4, #e0fbfc, #e4c1f9);
+  --card: rgba(255,255,255,0.95);
+  --primary: #e09bab;
+  --secondary: #6a5acd;
+  --admin-bg: linear-gradient(100deg, #6fa1ec, #e0fbfc);
+}
+
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+/* ---------- LOGIN ---------- */
+#loginScreen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.login-box {
+  background: var(--card);
+  padding: 30px;
+  width: 320px;
+  border-radius: 20px;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+.login-box h2 {
+  margin-bottom: 10px;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+.login-box button {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  background: var(--primary);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* ---------- HEADER ---------- */
+header {
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card);
+}
+
+header h1 {
+  color: #333;
+}
+
+header button {
+  background: var(--secondary);
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-left: 5px;
+}
+
+/* ---------- CONTENT ---------- */
+.container {
+  padding: 20px;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+
+.card-content {
+  padding: 15px;
+}
+
+.card-content h3 {
+  margin: 0;
+}
+
+.price {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.card-content button {
+  margin-top: 10px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 10px;
+  border: none;
+  background: var(--primary);
+  color: white;
+  cursor: pointer;
+}
+
+/* ---------- CART ---------- */
+#cart {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 280px;
+  height: 100%;
+  background: var(--card);
+  padding: 15px;
+  box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+  display: none;
+  flex-direction: column;
+  z-index: 998;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 0;
+}
+
+.total {
+  margin-top: auto;
+  font-weight: bold;
+}
+
+#cart button {
+  margin-top: 10px;
+  padding: 8px;
+  border-radius: 10px;
+  border: none;
+  background: var(--secondary);
+  color: white;
+  width: 100%;
+  cursor: pointer;
+}
+
+/* ---------- ADMIN DASHBOARD ---------- */
+#adminPanel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 350px;
+  height: 100%;
+  background: var(--admin-bg);
+  padding: 15px;
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  box-shadow: 5px 0 20px rgba(0,0,0,0.2);
+  z-index: 997;
+}
+
+#adminPanel h3 {
+  text-align: center;
+}
+
+.admin-item {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 0;
+}
+
+.admin-item button {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: white;
+  cursor: pointer;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:600px){
+  #cart, #adminPanel {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h2>Student Login</h2>
+    <p>Enter your ID Card details</p>
+    <input type="text" id="studentName" placeholder="Student Name">
+    <input type="text" id="studentID" placeholder="Student ID (e.g. UNI2023CS01)">
+    <button onclick="login()">Enter Canteen</button>
+    <hr style="margin: 10px 0;">
+    <button onclick="adminLogin()">Admin Login</button>
+  </div>
+</div>
+
+<!-- MAIN SITE -->
+<header>
+  <h1>Campus Canteen</h1>
+  <div>
+    <button onclick="toggleCart()">🛒 Cart</button>
+    <button onclick="toggleAdmin()">🛠 Admin</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+  <h2>Available Food</h2>
+
+  <div class="menu" id="menu">
+    <!-- Food cards will be injected here -->
+  </div>
+</div>
+
+<!-- CART -->
+<div id="cart">
+  <h3>Your Cart</h3>
+  <div id="cartItems"></div>
+  <p class="total">Total: ₹<span id="total">0</span></p>
+  <button onclick="placeOrder()">Place Order</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+  <h3>Admin Dashboard</h3>
+  <input type="text" id="newItemName" placeholder="Food Name">
+  <input type="number" id="newItemPrice" placeholder="Price">
+  <input type="text" id="newItemImg" placeholder="Image URL">
+  <button onclick="addItem()">Add Food Item</button>
+  <hr>
+  <div id="adminItems"></div>
+</div>
+
+<script>
+/* ---------- INITIAL DATA ---------- */
+let cart = [];
+let total = 0;
+let foodItems = [
+  {name:"Veg Thali", price:90, img:"https://images.unsplash.com/photo-1546069901-ba9599a7e63c"},
+  {name:"chicken biryani", price:100, img:"https://t4.ftcdn.net/jpg/05/15/41/47/360_F_515414733_AgMaUc5S4BrTNhMXokDlhlT3uaduvYh3.jpg"},
+  {name:"Egg biryani", price:80, img:"https://media.gettyimages.com/id/2240474434/photo/kolkata-style-chicken-biryani-is-available-in-toronto-ontario-canada-on-october-12-2025.jpg?s=612x612&w=0&k=20&c=-6YqeWqXfO7UixrDzi8JRtDf3sQelfDBeV4INrjcvs0="},
+  {name:"paneer biryani", price:90, img:"https://www.indianhealthyrecipes.com/wp-content/uploads/2023/02/paneer-biryani-021.webp"},
+  {name:"CHICKEN NOODLES", price:140, img:"https://www.indianhealthyrecipes.com/wp-content/uploads/2017/11/chicken-noodles-recipe-13.webp"},
+  {name:"PIZZA", price:120, img:"https://i.pinimg.com/originals/71/cf/45/71cf45040ecad053bfc27f9ca8ee5bc6.jpg"},
+  {name:"EGG PUFFS (2)", price:50, img:"https://www.celebrationinmykitchen.com/uploads/4/8/6/2/48622077/4967670_orig.jpg"},
+  {name:"Samosa", price:15, img:"https://img.freepik.com/premium-photo/samosa-snack-served-with-tomato-ketchup-mint-chutney_466689-55704.jpg?semt=ais_hybrid&w=740&q=80"},
+  {name:"Veg Burger", price:50, img:"https://thumbs.dreamstime.com/b/burger-26706651.jpg"},
+  {name:"Cold Coffee", price:40, img:"https://images.unsplash.com/photo-1509042239860-f550ce710b93"},
+  {name:"WHITE MONSTER", price:180, img:"https://i.pinimg.com/originals/b7/e5/01/b7e5010af22e580e6f1e862cec266d31.jpg"},
+  {name:"CAMPA COLA", price:15, img:"https://www.mapsofindia.com/ci-moi-images/my-india/2025/04/Marksmen-Daily-2025-04-07T122706.535-300x169.webp"},
+  {name:"THUMS UP", price:35, img:"https://www.bbassets.com/media/uploads/p/s/251014-5_6-thums-up-soft-drink.jpg"}
+];
+
+/* ---------- LOGIN ---------- */
+function login() {
+  const name = studentName.value.trim();
+  const id = studentID.value.trim();
+  if(name === "" || id === "") { alert("Enter all details"); return; }
+  localStorage.setItem("student", JSON.stringify({name,id}));
+  document.getElementById("loginScreen").style.display = "none";
+  renderMenu();
+}
+
+function logout() {
+  localStorage.clear();
+  location.reload();
+}
+
+window.onload = () => {
+  if(localStorage.getItem("student")) {
+    document.getElementById("loginScreen").style.display = "none";
+    renderMenu();
+  }
+};
+
+/* ---------- CART ---------- */
+function addToCart(item, price) {
+  cart.push({item, price});
+  total += price;
+  updateCart();
+}
+
+function updateCart() {
+  const cartItems = document.getElementById("cartItems");
+  cartItems.innerHTML = "";
+  cart.forEach(c => {
+    cartItems.innerHTML += `<div class="cart-item"><span>${c.item}</span><span>₹${c.price}</span></div>`;
+  });
+  document.getElementById("total").innerText = total;
+}
+
+function toggleCart() {
+  const cartBox = document.getElementById("cart");
+  cartBox.style.display = cartBox.style.display === "flex" ? "none" : "flex";
+}
+
+function placeOrder() {
+  if(cart.length===0){ alert("Cart is empty!"); return; }
+  alert("Order placed successfully!\nPlease collect from canteen.");
+  cart = []; total = 0; updateCart(); toggleCart();
+}
+
+/* ---------- MENU RENDER ---------- */
+function renderMenu() {
+  const menu = document.getElementById("menu");
+  menu.innerHTML = "";
+  foodItems.forEach(f=>{
+    menu.innerHTML += `<div class="card">
+      <img src="${f.img}">
+      <div class="card-content">
+        <h3>${f.name}</h3>
+        <p class="price">₹${f.price}</p>
+        <button onclick="addToCart('${f.name}',${f.price})">Add</button>
+      </div>
+    </div>`;
+  });
+}
+
+/* ---------- ADMIN ---------- */
+function adminLogin() {
+  const pass = prompt("Enter Admin Password:");
+  if(pass==="admin123"){
+    document.getElementById("loginScreen").style.display="none";
+    document.getElementById("adminPanel").style.display="flex";
+    renderAdminItems();
+  } else {
+    alert("Wrong password!");
+  }
+}
+
+function toggleAdmin() {
+  const panel = document.getElementById("adminPanel");
+  panel.style.display = panel.style.display === "flex" ? "none" : "flex";
+}
+
+function addItem() {
+  const name = document.getElementById("newItemName").value.trim();
+  const price = parseFloat(document.getElementById("newItemPrice").value);
+  const img = document.getElementById("newItemImg").value.trim();
+  if(!name || !price || !img){ alert("Fill all fields"); return; }
+  foodItems.push({name,price,img});
+  renderMenu();
+  renderAdminItems();
+  document.getElementById("newItemName").value="";
+  document.getElementById("newItemPrice").value="";
+  document.getElementById("newItemImg").value="";
+}
+
+function renderAdminItems() {
+  const container = document.getElementById("adminItems");
+  container.innerHTML="";
+  foodItems.forEach((f,i)=>{
+    container.innerHTML+=`<div class="admin-item">
+      <span>${f.name} - ₹${f.price}</span>
+      <button onclick="deleteItem(${i})">Delete</button>
+    </div>`;
+  });
+}
+
+function deleteItem(index) {
+  if(confirm("Delete this item?")){
+    foodItems.splice(index,1);
+    renderMenu();
+    renderAdminItems();
+  }
+}
+</script>
+
+</body>
+</html>
